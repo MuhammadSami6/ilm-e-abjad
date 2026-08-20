@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ilm-e-Abjad AI & Birth Star Calculator</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0b1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ilm-e-Abjad AI">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --bg:#0a0b1e;
+    --panel:#12142f;
+    --panel-2:#181b3d;
+    --gold:#ffd700;
+    --gold-dim:#c9a900;
+    --neon:#4ee1ff;
+    --violet:#7c5cff;
+    --green:#2ecc71;
+    --red:#ff6b6b;
+    --ink:#f5f3ff;
+    --ink-dim:#bcb9dd;
+  }
+  *{box-sizing:border-box;}
+  html,body{background:var(--bg);color:var(--ink);font-family:'Poppins',sans-serif;overflow-x:hidden;line-height:1.5;}
+  .urdu{font-family:'Noto Nastaliq Urdu','Poppins',sans-serif; direction:rtl;}
+  .bg-stars{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.5) 0, transparent 100%),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,.4) 0, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,215,0,.5) 0, transparent 100%),
+      radial-gradient(1px 1px at 85% 15%, rgba(78,225,255,.5) 0, transparent 100%),
+      radial-gradient(1.5px 1.5px at 55% 45%, rgba(255,255,255,.4) 0, transparent 100%),
+      radial-gradient(1px 1px at 10% 65%, rgba(255,215,0,.4) 0, transparent 100%);
+    background-size: 400px 400px;
+    animation: drift 60s linear infinite;
+  }
+  @keyframes drift{from{background-position:0 0;}to{background-position:400px 400px;}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid rgba(255,215,0,.14);border-radius:1.25rem;box-shadow:0 0 0 1px rgba(124,92,255,.05), 0 20px 60px -20px rgba(0,0,0,.6);}
+  .glow-text{text-shadow:0 0 18px rgba(255,215,0,.45);}
+  .neon-text{text-shadow:0 0 14px rgba(78,225,255,.55);}
+  .section-label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--neon);font-weight:600;}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--gold),#ffb800);
+    color:#181200;font-weight:700;border-radius:999px;
+    box-shadow:0 8px 24px -6px rgba(255,215,0,.45);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px -6px rgba(255,215,0,.6);}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn-ghost{border:1px solid rgba(188,185,221,.35);color:var(--ink-dim);border-radius:999px;transition:all .15s ease;background:transparent;font-weight:500;}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+  .btn-small{border:1px solid rgba(188,185,221,.35);color:var(--ink-dim);border-radius:.6rem;transition:all .15s ease;background:transparent;font-size:.72rem;padding:.35rem .6rem;font-weight:500;}
+  .btn-small:hover{border-color:var(--neon);color:var(--neon);}
+  .field{
+    background:rgba(255,255,255,.04);border:1px solid rgba(188,185,221,.28);
+    border-radius:.85rem;color:var(--ink);padding:.85rem 1.1rem;width:100%;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 3px rgba(78,225,255,.15);}
+  .choice-card{
+    background:rgba(255,255,255,.04);border:1px solid rgba(188,185,221,.28);border-radius:1rem;
+    cursor:pointer;transition:all .18s ease;
+  }
+  .choice-card:hover{border-color:var(--neon);transform:translateY(-3px);}
+  .choice-card.selected{border-color:var(--gold);background:rgba(255,215,0,.08);box-shadow:0 0 0 1px var(--gold), 0 0 24px -6px rgba(255,215,0,.5);}
+  .step-track{display:flex;align-items:center;justify-content:center;gap:6px;}
+  .step-dot{width:8px;height:8px;border-radius:999px;background:rgba(188,185,221,.3);transition:all .2s ease;}
+  .step-dot.active{background:var(--gold);width:26px;box-shadow:0 0 10px rgba(255,215,0,.6);}
+  .step-dot.done{background:var(--neon);}
+  .step-label{font-size:.65rem;color:var(--ink-dim);text-align:center;margin-top:6px;letter-spacing:.04em;text-transform:uppercase;}
+  .fade-slide{animation:fadeSlide .45s ease both;}
+  .stagger > *{animation:fadeSlide .45s ease both;}
+  .stagger > *:nth-child(1){animation-delay:.02s;}
+  .stagger > *:nth-child(2){animation-delay:.08s;}
+  .stagger > *:nth-child(3){animation-delay:.14s;}
+  .stagger > *:nth-child(4){animation-delay:.2s;}
+  .stagger > *:nth-child(5){animation-delay:.26s;}
+  .stagger > *:nth-child(6){animation-delay:.32s;}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .hidden-step{display:none;}
+  .disclaimer-bar{background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.28);border-radius:.75rem;padding:.65rem .95rem;font-size:.74rem;color:var(--ink-dim);line-height:1.45;}
+
+  /* Loading overlay */
+  #loadingOverlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%, #14163f 0%, #05060f 75%);z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  #loadingOverlay.hidden{display:none !important;}
+
+  /* Intro splash — shown once on page load, controlled purely via inline style from JS
+     (never mixed with Tailwind's .hidden class) to avoid any CSS specificity conflicts. */
+  #introSplash{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%, #171a45 0%, #05060f 80%);z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .splash-logo{width:96px;height:96px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:var(--gold);box-shadow:0 0 40px rgba(255,215,0,.4);animation:splashPulse 2.2s ease-in-out infinite;}
+  @keyframes splashPulse{0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(255,215,0,.35);}50%{transform:scale(1.06);box-shadow:0 0 50px rgba(255,215,0,.55);}}
+  .splash-bar{width:200px;height:2px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;position:relative;margin-top:1.75rem;}
+  .splash-bar span{position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--neon),transparent);animation:sweep 1.1s linear infinite;}
+  .matrix-wheel{position:relative;width:260px;height:260px;}
+  .ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,215,0,.25);}
+  .ring1{animation:spin 6s linear infinite;border-top-color:var(--gold);border-right-color:var(--gold);}
+  .ring2{inset:22px;animation:spinRev 4.5s linear infinite;border-bottom-color:var(--neon);border-left-color:var(--neon);}
+  .ring3{inset:46px;animation:spin 3.2s linear infinite;border-top-color:var(--violet);border-left-color:var(--violet);}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  @keyframes spinRev{from{transform:rotate(360deg);}to{transform:rotate(0deg);}}
+  .wheel-core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;color:var(--gold);text-shadow:0 0 20px rgba(255,215,0,.7);}
+  .floating-letter{position:absolute;font-family:'Noto Nastaliq Urdu';font-size:1.6rem;color:var(--neon);opacity:0;pointer-events:none;text-shadow:0 0 12px rgba(78,225,255,.8);}
+  @keyframes floatUp{
+    0%{opacity:0;transform:translateY(0) scale(.6);}
+    15%{opacity:1;}
+    70%{opacity:1;color:var(--gold);text-shadow:0 0 16px rgba(255,215,0,.9);}
+    100%{opacity:0;transform:translateY(-160px) scale(1.3);color:var(--gold);}
+  }
+  .loading-msg{min-height:1.6rem;}
+  .pulse-bar{width:280px;height:3px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;position:relative;}
+  .pulse-bar span{position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:sweep 1.3s linear infinite;}
+  @keyframes sweep{from{transform:translateX(-100%);}to{transform:translateX(100%);}}
+
+  /* results */
+  .dial{width:170px;height:170px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;}
+  .dial-track{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--tier-color,var(--gold)) calc(var(--pct) * 1%), rgba(255,255,255,.08) 0);}
+  .dial-inner{position:absolute;inset:12px;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .badge{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .9rem;border-radius:999px;font-weight:600;font-size:.85rem;}
+  .ad-slot{border:1px dashed rgba(255,215,0,.35);border-radius:.9rem;padding:1rem;text-align:center;color:var(--ink-dim);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;}
+  .name-card{background:rgba(255,255,255,.04);border:1px solid rgba(188,185,221,.22);border-radius:1rem;padding:1rem;transition:all .15s ease;}
+  .name-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+  .name-card.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold), 0 0 20px -6px rgba(255,215,0,.5);}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel-2);border:1px solid var(--gold);color:var(--ink);padding:.7rem 1.2rem;border-radius:999px;font-size:.8rem;z-index:100;opacity:0;transition:all .25s ease;pointer-events:none;box-shadow:0 10px 30px -8px rgba(0,0,0,.6);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .math-step{display:flex;align-items:flex-start;gap:.6rem;padding:.6rem 0;border-bottom:1px solid rgba(188,185,221,.12);}
+  .math-step:last-child{border-bottom:none;}
+  .math-step .num{width:22px;height:22px;border-radius:999px;background:rgba(255,215,0,.12);color:var(--gold);font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+  @media print{
+    .no-print{display:none !important;}
+    body{background:#fff !important;color:#111 !important;}
+    .card{background:#fff !important;border:1px solid #ccc !important;box-shadow:none !important;}
+    .bg-stars{display:none !important;}
+  }
+</style>
+</head>
+<body class="min-h-screen relative">
+
+<!-- INTRO SPLASH: shown briefly on first load, hidden purely via JS inline style -->
+<div id="introSplash" class="no-print">
+  <div class="splash-logo"><i class="fa-solid fa-star"></i></div>
+  <h2 class="text-lg font-semibold glow-text mt-5">Ilm-e-Abjad AI</h2>
+  <p class="text-xs text-[var(--ink-dim)] mt-1 tracking-widest uppercase">Awakening the Numbers...</p>
+  <div class="splash-bar"><span></span></div>
+  <button id="skipSplashBtn" class="btn-ghost px-5 py-2 text-xs mt-8">Skip <i class="fa-solid fa-forward ml-1"></i></button>
+</div>
+
+<div class="bg-stars no-print"></div>
+
+<div class="relative z-10 max-w-3xl mx-auto px-5 pt-4">
+  <div class="disclaimer-bar no-print"><i class="fa-solid fa-circle-info mr-1"></i> For spiritual guidance and entertainment purposes only — not a scientific or medical tool. Use your own judgement for important decisions like naming your child.</div>
+</div>
+
+<!-- HEADER -->
+<header class="relative z-10 max-w-3xl mx-auto pt-6 pb-4 px-5 text-center">
+  <div class="inline-flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--neon)] mb-3">
+    <i class="fa-solid fa-wand-sparkles"></i> Ancient Numerology &middot; Transparent Calculation
+  </div>
+  <h1 class="text-3xl md:text-4xl font-bold glow-text">Ilm-e-Abjad AI <span class="text-[var(--neon)] neon-text">&amp;</span> Birth Star Calculator</h1>
+  <p class="text-[var(--ink-dim)] mt-2 text-sm md:text-base max-w-md mx-auto">Every result is built from real Abjad arithmetic — and we show you exactly how it was calculated, step by step.</p>
+  <button id="installAppBtn" class="btn-small hidden mt-4 no-print"><i class="fa-solid fa-download mr-1"></i> Install as App</button>
+</header>
+
+<!-- WIZARD -->
+<main id="wizard" class="relative z-10 max-w-2xl mx-auto px-5 pb-24">
+  <div class="mb-6">
+    <div class="step-track" id="stepDots"></div>
+    <div class="step-label" id="stepLabel"></div>
+  </div>
+
+  <div class="card p-6 md:p-8">
+
+    <!-- STEP 0 -->
+    <section data-step="0" class="fade-slide">
+      <h2 class="text-lg font-semibold mb-1">Let's begin the reading</h2>
+      <p class="text-[var(--ink-dim)] text-sm mb-5">Tell us a little about your journey</p>
+
+      <p class="text-sm mb-2 text-[var(--ink-dim)]">Child's Gender</p>
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="choice-card p-4 text-center" data-choice="gender" data-value="boy">
+          <i class="fa-solid fa-star text-[var(--neon)] text-xl mb-2"></i>
+          <div class="font-medium">Boy</div>
+        </div>
+        <div class="choice-card p-4 text-center" data-choice="gender" data-value="girl">
+          <i class="fa-solid fa-moon text-[var(--gold)] text-xl mb-2"></i>
+          <div class="font-medium">Girl</div>
+        </div>
+      </div>
+
+      <p class="text-sm mb-2 text-[var(--ink-dim)]">What would you like to do?</p>
+      <div class="grid grid-cols-1 gap-3">
+        <div class="choice-card p-4" data-choice="intent" data-value="A">
+          <div class="font-medium"><i class="fa-solid fa-magnifying-glass mr-2 text-[var(--gold)]"></i>I have a name (or a few) — check if it's lucky</div>
+        </div>
+        <div class="choice-card p-4" data-choice="intent" data-value="B">
+          <div class="font-medium"><i class="fa-solid fa-sparkles mr-2 text-[var(--neon)]"></i>Suggest lucky names for us</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section data-step="1" class="fade-slide hidden-step">
+      <h2 class="text-lg font-semibold mb-1">Child's Birth Details</h2>
+      <p class="text-[var(--ink-dim)] text-sm mb-5">Used to determine the Western zodiac cross-check</p>
+      <div class="space-y-4">
+        <div>
+          <label class="text-xs text-[var(--ink-dim)] block mb-1">Date of Birth</label>
+          <input type="date" id="dob" class="field">
+        </div>
+        <div>
+          <label class="text-xs text-[var(--ink-dim)] block mb-1">Time of Birth</label>
+          <input type="time" id="tob" class="field">
+        </div>
+        <div>
+          <label class="text-xs text-[var(--ink-dim)] block mb-1">Place of Birth</label>
+          <input type="text" id="pob" placeholder="e.g. Lahore, Pakistan" class="field">
+          <p class="text-[10px] text-[var(--ink-dim)] mt-1">Used as a light regional influence in the lucky-letter reading.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section data-step="2" class="fade-slide hidden-step">
+      <h2 class="text-lg font-semibold mb-1">Family Lineage</h2>
+      <p class="text-[var(--ink-dim)] text-sm mb-5">Names carry frequency — please use Urdu/Arabic script</p>
+      <div class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-[var(--ink-dim)]">Mother's Name</label>
+            <button type="button" class="btn-small translit-btn" data-target="motherName">Roman &rarr; Urdu</button>
+          </div>
+          <input type="text" id="motherName" placeholder="مثلاً عائشہ" class="field urdu text-lg">
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-[var(--ink-dim)]">Father's Name</label>
+            <button type="button" class="btn-small translit-btn" data-target="fatherName">Roman &rarr; Urdu</button>
+          </div>
+          <input type="text" id="fatherName" placeholder="مثلاً محمد" class="field urdu text-lg">
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 (Option A only) -->
+    <section data-step="3" class="fade-slide hidden-step">
+      <h2 class="text-lg font-semibold mb-1">The Proposed Name(s)</h2>
+      <p class="text-[var(--ink-dim)] text-sm mb-5">Add up to 3 names to compare their fortune side by side</p>
+      <div id="childNameList" class="space-y-3"></div>
+      <button type="button" id="addNameBtn" class="btn-small mt-3"><i class="fa-solid fa-plus mr-1"></i> Add another name</button>
+    </section>
+
+    <!-- NAV -->
+    <div class="flex items-center justify-between mt-8">
+      <button id="backBtn" class="btn-ghost px-5 py-2.5 text-sm"><i class="fa-solid fa-arrow-left mr-1"></i> Back</button>
+      <button id="nextBtn" class="btn-primary px-6 py-2.5 text-sm">Continue <i class="fa-solid fa-arrow-right ml-1"></i></button>
+    </div>
+  </div>
+</main>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" class="hidden no-print">
+  <div class="matrix-wheel mb-8">
+    <div class="ring ring1"></div>
+    <div class="ring ring2"></div>
+    <div class="ring ring3"></div>
+    <div class="wheel-core" id="wheelCore">12</div>
+  </div>
+  <p class="loading-msg glow-text font-medium text-center px-6" id="loadingMsg">Mapping Planetary Alignments...</p>
+  <div class="pulse-bar mt-5"><span></span></div>
+  <button id="skipLoadingBtn" class="btn-ghost px-5 py-2 text-xs mt-8">Skip animation <i class="fa-solid fa-forward ml-1"></i></button>
+</div>
+
+<!-- RESULTS -->
+<main id="results" class="relative z-10 max-w-3xl mx-auto px-5 pb-24 hidden"></main>
+
+<div id="toast" class="toast no-print"></div>
+
+<footer class="relative z-10 text-center text-[10px] text-[var(--ink-dim)] pb-8 px-5 no-print">
+  Ilm-e-Abjad AI is a spiritual &amp; entertainment tool rooted in traditional numerology. Every score shown is derived from a fixed, visible formula — never randomized.
+</footer>
+
+<script>
+/* ================= ABJAD CORE ================= */
+const ABJAD = {
+  'ا':1,'آ':1,'ب':2,'پ':2,'ج':3,'چ':3,'د':4,'ھ':5,'ہ':5,'ه':5,'و':6,'ز':7,'ژ':7,
+  'ح':8,'ط':9,'ی':10,'ي':10,'ے':10,'ک':20,'گ':20,'ل':30,'م':40,'ن':50,'س':60,
+  'ع':70,'ف':80,'ق':100,'ص':90,'ر':200,'ش':300,'ت':400,'ة':400,'ث':500,
+  'خ':600,'ذ':700,'ض':800,'ظ':900,'غ':1000
+};
+function normalizeChar(ch){
+  const map = {'آ':'ا','أ':'ا','إ':'ا','ة':'ت','ي':'ی','ے':'ی','ہ':'ھ','ه':'ھ','پ':'ب','چ':'ج','ژ':'ز','گ':'ک'};
+  return map[ch] || ch;
+}
+function calcAbjad(text){
+  if(!text) return 0;
+  let total = 0;
+  for(const raw of text.trim()){
+    if(raw === ' ') continue;
+    const ch = normalizeChar(raw);
+    if(ABJAD[ch]) total += ABJAD[ch];
+    else if(ABJAD[raw]) total += ABJAD[raw];
+  }
+  return total;
+}
+function letterBreakdown(text){
+  const items = [];
+  let total = 0;
+  if(!text) return {items, total};
+  for(const raw of text.trim()){
+    if(raw === ' ') continue;
+    const ch = normalizeChar(raw);
+    const val = ABJAD[ch] || ABJAD[raw] || 0;
+    items.push({char: raw, value: val});
+    total += val;
+  }
+  return {items, total};
+}
+function renderLetterChips(text){
+  const {items, total} = letterBreakdown(text);
+  if(!items.length) return '';
+  return `<div class="flex flex-wrap items-center gap-1.5">
+    ${items.map((it,i)=>`
+      <span class="inline-flex flex-col items-center justify-center w-11 h-11 rounded-lg border border-[rgba(188,185,221,.28)] bg-white/[.04]">
+        <span class="urdu text-base leading-none">${it.char}</span>
+        <span class="text-[9px] text-[var(--gold)] leading-none mt-1">${it.value}</span>
+      </span>
+      ${i < items.length-1 ? '<span class="text-[var(--ink-dim)] text-xs">+</span>' : ''}
+    `).join('')}
+    <span class="text-[var(--ink-dim)] text-xs mx-1">=</span>
+    <span class="font-bold text-[var(--gold)] text-lg">${total}</span>
+  </div>`;
+}
+
+/* letter -> classical element (arkan grouping) */
+const LETTER_ELEMENT = {};
+(function buildArkan(){
+  const fire = ['ا','ه','ھ','ط','م','ف','ش'];
+  const earth = ['ب','و','ی','ن','ص','ت','ض'];
+  const air = ['ج','ز','ک','س','ق','ث','ظ'];
+  const water = ['د','ح','ل','ع','ر','خ','غ'];
+  fire.forEach(l=>LETTER_ELEMENT[l]='Fire');
+  earth.forEach(l=>LETTER_ELEMENT[l]='Earth');
+  air.forEach(l=>LETTER_ELEMENT[l]='Air');
+  water.forEach(l=>LETTER_ELEMENT[l]='Water');
+})();
+
+/* Burj table (remainder of grand total / 12) */
+const BURJ = {
+  1:{name:'Hamal',en:'Aries',element:'Fire'},
+  2:{name:'Saur',en:'Taurus',element:'Earth'},
+  3:{name:'Jauza',en:'Gemini',element:'Air'},
+  4:{name:'Sartan',en:'Cancer',element:'Water'},
+  5:{name:'Asad',en:'Leo',element:'Fire'},
+  6:{name:'Sunbula',en:'Virgo',element:'Earth'},
+  7:{name:'Meezan',en:'Libra',element:'Air'},
+  8:{name:'Aqrab',en:'Scorpio',element:'Water'},
+  9:{name:'Qaus',en:'Sagittarius',element:'Fire'},
+  10:{name:'Jadi',en:'Capricorn',element:'Earth'},
+  11:{name:'Dalo',en:'Aquarius',element:'Air'},
+  0:{name:'Hoot',en:'Pisces',element:'Water'}
+};
+function burjFromRemainder(r){ return BURJ[r]; }
+function burjForText(text){
+  const total = calcAbjad(text);
+  return {total, burj: burjFromRemainder(total % 12)};
+}
+
+function zodiacFromDate(dateStr){
+  if(!dateStr) return null;
+  const d = new Date(dateStr);
+  const day = d.getDate(), month = d.getMonth()+1;
+  const ranges = [
+    [1,20,2,18,'Dalo'],[2,19,3,20,'Hoot'],[3,21,4,19,'Hamal'],[4,20,5,20,'Saur'],
+    [5,21,6,20,'Jauza'],[6,21,7,22,'Sartan'],[7,23,8,22,'Asad'],[8,23,9,22,'Sunbula'],
+    [9,23,10,22,'Meezan'],[10,23,11,21,'Aqrab'],[11,22,12,21,'Qaus'],[12,22,1,19,'Jadi']
+  ];
+  for(const [sm,sd,em,ed,name] of ranges){
+    if(sm===em){ if(month===sm && day>=sd && day<=ed) return name; }
+    else if(month===sm && day>=sd) return name;
+    else if(month===em && day<=ed) return name;
+  }
+  return 'Hamal';
+}
+
+/* Element compatibility */
+function elementRelation(e1,e2){
+  if(e1===e2) return 'friends';
+  const friends = [['Fire','Air'],['Earth','Water']];
+  const clash = [['Fire','Water'],['Earth','Air']];
+  for(const [a,b] of friends) if((e1===a&&e2===b)||(e1===b&&e2===a)) return 'friends';
+  for(const [a,b] of clash) if((e1===a&&e2===b)||(e1===b&&e2===a)) return 'clashing';
+  return 'neutral';
+}
+function relationLabel(rel){
+  return {friends:'Dost (Friend)', neutral:'Neutral', clashing:'Dushman (Clash)'}[rel];
+}
+function relationStyle(rel){
+  return {
+    friends: {color:'#2ecc71', icon:'fa-handshake'},
+    neutral: {color:'#4ee1ff', icon:'fa-circle-info'},
+    clashing: {color:'#ff6b6b', icon:'fa-bolt'}
+  }[rel];
+}
+/* points a relation contributes to the transparent score — fixed, never randomized */
+function pointsFor(rel){ return {friends:18, neutral:4, clashing:-20}[rel]; }
+
+function renderCompareCard(labelA, burjA, labelB, burjB){
+  const rel = elementRelation(burjA.element, burjB.element);
+  const st = relationStyle(rel);
+  return `<div class="name-card">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs text-[var(--ink-dim)]">${labelA} <i class="fa-solid fa-arrow-right-arrow-left mx-1 text-[10px]"></i> ${labelB}</span>
+      <span class="badge" style="background:${st.color}22;color:${st.color};border:1px solid ${st.color}55"><i class="fa-solid ${st.icon}"></i> ${relationLabel(rel)}</span>
+    </div>
+    <div class="text-xs text-[var(--ink-dim)]">${burjA.name} (${burjA.element}) &harr; ${burjB.name} (${burjB.element})</div>
+  </div>`;
+}
+
+const LUCKY_COLOR = {
+  Fire:{name:'Gold Yellow', hex:'#ffd700'},
+  Earth:{name:'Sea Green', hex:'#2ecc71'},
+  Air:{name:'Aqua Blue', hex:'#4ee1ff'},
+  Water:{name:'Royal Blue', hex:'#3b6bff'}
+};
+const LUCKY_STONE = {
+  Fire:{name:'Pukhraj (Yellow Sapphire)', finger:'Right Hand Index Finger'},
+  Earth:{name:'Panna (Emerald)', finger:'Right Hand Little Finger'},
+  Air:{name:'Feroza (Turquoise)', finger:'Right Hand Ring Finger'},
+  Water:{name:'Moonga / Aquamarine (Berooj)', finger:'Right Hand Middle Finger'}
+};
+
+/* ================= TRANSPARENT SCORING ENGINE =================
+   No randomness. The score always starts at a neutral baseline of 50
+   and moves up or down only because of real, visible element
+   comparisons — each shown to the user as a numbered step. */
+function computeTransparentScore(childBurj, westernBurj, fatherOwnBurj){
+  let score = 50;
+  const steps = [];
+  const relWestern = elementRelation(childBurj.element, westernBurj.element);
+  const wPts = pointsFor(relWestern);
+  steps.push({label:"Abjad Birth Burj vs Western Zodiac Sign", a:childBurj, b:westernBurj, relation:relWestern, points:wPts});
+  score += wPts;
+  if(fatherOwnBurj){
+    const relFather = elementRelation(childBurj.element, fatherOwnBurj.element);
+    const fPts = pointsFor(relFather);
+    steps.push({label:"Abjad Birth Burj vs Father's Name Burj", a:childBurj, b:fatherOwnBurj, relation:relFather, points:fPts});
+    score += fPts;
+  }
+  const clamped = Math.max(8, Math.min(96, score));
+  return {score: clamped, rawScore: score, steps};
+}
+function scoreTier(score){
+  if(score >= 75) return {label:'Strong Match', color:'#2ecc71', icon:'fa-circle-check'};
+  if(score >= 50) return {label:'Moderate — Balanced with Care', color:'#ffd700', icon:'fa-scale-balanced'};
+  return {label:'Needs Balancing', color:'#ff6b6b', icon:'fa-triangle-exclamation'};
+}
+
+/* ================= ROMAN -> URDU TRANSLITERATION (approximate) ================= */
+function transliterateRomanToUrdu(input){
+  if(!input) return input;
+  let s = input.toLowerCase();
+  const multi = [
+    ['kh','خ'],['gh','غ'],['sh','ش'],['ch','چ'],['th','ت'],['dh','ڈھ'],
+    ['zh','ژ'],['ph','ف'],['aa','آ'],['ee','ی'],['oo','و'],['ai','ے'],['au','او']
+  ];
+  const single = {
+    'a':'ا','b':'ب','c':'ک','d':'د','e':'ای','f':'ف','g':'گ','h':'ھ','i':'ی',
+    'j':'ج','k':'ک','l':'ل','m':'م','n':'ن','o':'و','p':'پ','q':'ق','r':'ر',
+    's':'س','t':'ت','u':'و','v':'و','w':'و','x':'کس','y':'ی','z':'ز',' ':' '
+  };
+  let out = '';
+  let i = 0;
+  while(i < s.length){
+    let matched = false;
+    for(const [rom,urd] of multi){
+      if(s.startsWith(rom, i)){ out += urd; i += rom.length; matched = true; break; }
+    }
+    if(matched) continue;
+    const ch = s[i];
+    out += single[ch] !== undefined ? single[ch] : ch;
+    i++;
+  }
+  return out;
+}
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.translit-btn');
+  if(!btn) return;
+  const input = document.getElementById(btn.dataset.target);
+  if(!input || !input.value.trim()) return;
+  input.value = transliterateRomanToUrdu(input.value);
+  input.dispatchEvent(new Event('input'));
+  showToast('Converted to Urdu script (approximate — please double-check spelling)');
+});
+
+/* ================= NAME DATABASE ================= */
+const RAW_NAMES = {
+  boy: [
+    ['زاید','Zayed','Increaser, one who grows'],
+    ['ارحم','Arham','Most merciful'],
+    ['میران','Miran','Leader, prince'],
+    ['زین','Zayn','Beauty, grace'],
+    ['روہان','Rohan','Ascending, rising path'],
+    ['شاہ زین','Shahzain','King of beauty'],
+    ['محمد سمیع','Muhammad Sami','The Hearing, exalted'],
+    ['ریان','Rayan','Gate of Paradise, luxuriant'],
+    ['ازلان','Azlan','Lion, brave'],
+    ['ابراہیم','Ibrahim','Father of nations'],
+    ['حمزہ','Hamza','Strong, steadfast'],
+    ['احسن','Ahsan','Most excellent, best'],
+    ['طلحہ','Talha','A tree of Paradise'],
+    ['عمر','Umer','Long-lived, flourishing'],
+    ['بلال','Bilal','Water, freshness'],
+    ['شایان','Shayan','Worthy, deserving'],
+    ['دانیال','Danyal','God is my judge'],
+    ['فیضان','Faizan','Grace, abundance'],
+    ['حارث','Haris','Cultivator, guardian'],
+    ['زہیب','Zohaib','Golden, precious']
+  ],
+  girl: [
+    ['آیات','Ayat','Signs, verses of the Quran'],
+    ['عنایہ','Inaya','Care, concern'],
+    ['مائرہ','Myra','Beloved, admirable'],
+    ['جنت','Jannat','Paradise, garden'],
+    ['ہانیہ','Haniya','Happy, delighted'],
+    ['زویا','Zoya','Life, alive'],
+    ['انابیہ','Anabia','Radiant, glowing'],
+    ['حورین','Hoorain','Two heavenly maidens'],
+    ['آیزل','Aizal','Bright, glowing star'],
+    ['عائشہ','Ayesha','Alive, prosperous'],
+    ['زینب','Zainab','Fragrant flowering tree'],
+    ['مریم','Maryam','Beloved, wished-for child'],
+    ['علیزہ','Aliza','Cheerful, joyful'],
+    ['سارہ','Sarah','Princess, noblewoman'],
+    ['نور','Noor','Light, radiance'],
+    ['رمشا','Ramsha','A high, exalted star'],
+    ['ایمن','Aiman','Blessed, fortunate'],
+    ['حبا','Haba','Gift, dust of gold'],
+    ['ملائکہ','Malaika','Angel'],
+    ['ثمر','Samar','Fruit, reward']
+  ]
+};
+function buildNameDB(){
+  const db = {boy:[], girl:[]};
+  for(const gender of ['boy','girl']){
+    for(const [ur,en,meaning] of RAW_NAMES[gender]){
+      db[gender].push({ur, en, meaning, abjad: calcAbjad(ur), initial: normalizeChar(ur[0])});
+    }
+  }
+  return db;
+}
+const NAME_DB = buildNameDB();
+
+/* ================= WIZARD STATE ================= */
+const defaultState = { gender:null, intent:null, dob:'', tob:'', pob:'', motherName:'', fatherName:'', childNames:[''] };
+let state = JSON.parse(JSON.stringify(defaultState));
+let currentStep = 0;
+const STEP_LABELS = {0:'Start', 1:'Birth', 2:'Family', 3:'Name'};
+
+function stepSequence(){
+  return state.intent === 'A' ? [0,1,2,3] : [0,1,2];
+}
+function renderDots(){
+  const seq = stepSequence();
+  const dotsEl = document.getElementById('stepDots');
+  dotsEl.innerHTML = '';
+  seq.forEach((s,i)=>{
+    const dot = document.createElement('div');
+    dot.className = 'step-dot' + (s===currentStep?' active':(seq.indexOf(currentStep)>i?' done':''));
+    dotsEl.appendChild(dot);
+  });
+  document.getElementById('stepLabel').textContent = STEP_LABELS[currentStep] || '';
+}
+function renderChildNameList(){
+  const wrap = document.getElementById('childNameList');
+  wrap.innerHTML = state.childNames.map((val, idx)=>`
+    <div class="flex items-center gap-2">
+      <div class="flex-1">
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs text-[var(--ink-dim)]">Name ${idx+1}</label>
+          <button type="button" class="btn-small translit-btn" data-target="childName${idx}">Roman &rarr; Urdu</button>
+        </div>
+        <input type="text" id="childName${idx}" data-idx="${idx}" placeholder="مثلاً زید" class="field urdu text-lg child-name-input" value="${val}">
+      </div>
+      ${state.childNames.length>1 ? `<button type="button" class="btn-small remove-name-btn mt-5" data-idx="${idx}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+    </div>
+  `).join('');
+  document.querySelectorAll('.child-name-input').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      state.childNames[parseInt(inp.dataset.idx)] = inp.value;
+      validateStep();
+    });
+  });
+  document.querySelectorAll('.remove-name-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.childNames.splice(parseInt(btn.dataset.idx),1);
+      renderChildNameList();
+      validateStep();
+    });
+  });
+  document.getElementById('addNameBtn').style.display = state.childNames.length >= 3 ? 'none' : 'inline-block';
+}
+document.getElementById('addNameBtn').addEventListener('click', ()=>{
+  if(state.childNames.length < 3){ state.childNames.push(''); renderChildNameList(); }
+});
+
+function showStep(step){
+  document.querySelectorAll('section[data-step]').forEach(sec=>{
+    sec.classList.toggle('hidden-step', parseInt(sec.dataset.step) !== step);
+  });
+  if(step === 3) renderChildNameList();
+  document.getElementById('backBtn').style.visibility = step===0 ? 'hidden' : 'visible';
+  const seq = stepSequence();
+  const isLast = seq[seq.length-1] === step;
+  document.getElementById('nextBtn').innerHTML = isLast
+    ? 'Analyze Destiny &amp; Calculate <i class="fa-solid fa-star ml-1"></i>'
+    : 'Continue <i class="fa-solid fa-arrow-right ml-1"></i>';
+  renderDots();
+  validateStep();
+}
+function validateStep(){
+  let ok = true;
+  if(currentStep===0) ok = !!(state.gender && state.intent);
+  if(currentStep===1) ok = !!(document.getElementById('dob').value);
+  if(currentStep===2) ok = !!(document.getElementById('motherName').value.trim());
+  if(currentStep===3) ok = state.childNames.some(n=>n.trim());
+  document.getElementById('nextBtn').disabled = !ok;
+}
+
+document.querySelectorAll('.choice-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    const group = card.dataset.choice;
+    document.querySelectorAll(`.choice-card[data-choice="${group}"]`).forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    state[group] = card.dataset.value;
+    validateStep();
+  });
+});
+['dob','tob','pob','motherName','fatherName'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', ()=>{ state[id]=el.value; validateStep(); });
+});
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  const seq = stepSequence();
+  const idx = seq.indexOf(currentStep);
+  if(idx>0){ currentStep = seq[idx-1]; showStep(currentStep); }
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  const seq = stepSequence();
+  const idx = seq.indexOf(currentStep);
+  if(idx < seq.length-1){
+    currentStep = seq[idx+1];
+    showStep(currentStep);
+  } else {
+    runAnalysis();
+  }
+});
+showStep(0);
+
+/* ================= INTRO SPLASH =================
+   Controlled entirely with element.style.display (inline style),
+   which always wins over any CSS class — this guarantees it can
+   never get stuck visible the way a class-only toggle once did. */
+(function initSplash(){
+  const splash = document.getElementById('introSplash');
+  if(!splash) return;
+  let dismissed = false;
+  function dismissSplash(){
+    if(dismissed) return;
+    dismissed = true;
+    splash.style.display = 'none';
+  }
+  const splashTimer = setTimeout(dismissSplash, 2200);
+  const skipBtn = document.getElementById('skipSplashBtn');
+  if(skipBtn){
+    skipBtn.addEventListener('click', ()=>{
+      clearTimeout(splashTimer);
+      dismissSplash();
+    });
+  }
+})();
+
+/* ================= TOAST ================= */
+let toastTimer;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+/* ================= LOADING ANIMATION (only runs after the user submits) ================= */
+const LOADING_MESSAGES = [
+  'Mapping Planetary Alignments...',
+  'Analyzing Abjad Frequency...',
+  'Extracting Letters from Lineage...',
+  'Dividing Grand Total by 12...',
+  'Cross-referencing Birth Star...',
+  'Finalizing Your Destiny Report...'
+];
+let loadingInterval, loadingTimeout;
+function spawnFloatingLetters(container){
+  const sourceText = (state.motherName + state.fatherName + state.childNames.join('')).replace(/\s/g,'');
+  const letters = sourceText.length ? sourceText.split('') : ['ا','ب','ج','د','ھ'];
+  for(let i=0;i<24;i++){
+    const span = document.createElement('span');
+    span.className = 'floating-letter';
+    span.textContent = letters[i % letters.length];
+    span.style.left = (10 + Math.random()*80) + '%';
+    span.style.top = (55 + Math.random()*20) + '%';
+    span.style.animation = `floatUp ${2.2 + Math.random()*1.6}s ease-out ${Math.random()*2}s forwards`;
+    container.appendChild(span);
+  }
+}
+function runAnalysis(){
+  document.getElementById('wizard').classList.add('hidden');
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.remove('hidden');
+  spawnFloatingLetters(overlay);
+
+  const msgEl = document.getElementById('loadingMsg');
+  const coreEl = document.getElementById('wheelCore');
+  let i = 0;
+  msgEl.textContent = LOADING_MESSAGES[0];
+  loadingInterval = setInterval(()=>{
+    i++;
+    if(i < LOADING_MESSAGES.length){
+      msgEl.style.opacity = 0;
+      setTimeout(()=>{ msgEl.textContent = LOADING_MESSAGES[i]; msgEl.style.opacity = 1; }, 180);
+      coreEl.textContent = Math.floor(Math.random()*900+100);
+    }
+  }, 820);
+
+  loadingTimeout = setTimeout(finishLoading, 5000);
+}
+function finishLoading(){
+  clearInterval(loadingInterval);
+  clearTimeout(loadingTimeout);
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.add('hidden');
+  document.querySelectorAll('.floating-letter').forEach(el=>el.remove());
+  renderResults();
+}
+document.getElementById('skipLoadingBtn').addEventListener('click', finishLoading);
+
+/* ================= RESULTS ================= */
+function analyzeOneName(childName, motherTotal){
+  const childTotal = childName ? calcAbjad(childName) : 0;
+  const grandTotal = motherTotal + childTotal;
+  const remainder = grandTotal % 12;
+  const burj = burjFromRemainder(remainder);
+  return {childName, childTotal, grandTotal, remainder, burj};
+}
+
+function restartApp(){
+  state = JSON.parse(JSON.stringify(defaultState));
+  currentStep = 0;
+  document.getElementById('dob').value = '';
+  document.getElementById('tob').value = '';
+  document.getElementById('pob').value = '';
+  document.getElementById('motherName').value = '';
+  document.getElementById('fatherName').value = '';
+  document.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('wizard').classList.remove('hidden');
+  showStep(0);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildShareText(summary){
+  return `Ilm-e-Abjad AI Report\n${summary}\n\nGenerated with Ilm-e-Abjad AI & Birth Star Calculator`;
+}
+
+function renderMathSteps(steps, baseScore, finalScore){
+  return `
+    <div class="math-step">
+      <div class="num">1</div>
+      <div class="text-sm text-[var(--ink-dim)]">Every reading starts from a neutral baseline of <span class="text-[var(--ink)] font-semibold">${baseScore}%</span> — no name starts "lucky" or "unlucky".</div>
+    </div>
+    ${steps.map((s,i)=>{
+      const st = relationStyle(s.relation);
+      const sign = s.points >= 0 ? '+' : '';
+      return `<div class="math-step">
+        <div class="num">${i+2}</div>
+        <div class="text-sm text-[var(--ink-dim)]">
+          <span class="text-[var(--ink)]">${s.label}:</span>
+          ${s.a.name} (${s.a.element}) vs ${s.b.name} (${s.b.element}) &rarr;
+          <span style="color:${st.color}" class="font-semibold">${relationLabel(s.relation)}</span>
+          &rarr; <span class="font-semibold" style="color:${st.color}">${sign}${s.points}%</span>
+        </div>
+      </div>`;
+    }).join('')}
+    <div class="math-step">
+      <div class="num" style="background:rgba(78,225,255,.15);color:var(--neon)">=</div>
+      <div class="text-sm"><span class="text-[var(--ink-dim)]">Final Score:</span> <span class="text-[var(--gold)] font-bold text-base">${finalScore}%</span></div>
+    </div>
+  `;
+}
+
+function renderResults(){
+  const motherTotal = calcAbjad(state.motherName);
+  const fatherTotal = calcAbjad(state.fatherName);
+  const placeFactor = (state.pob || '').trim().length;
+  const hour = state.tob ? parseInt(state.tob.split(':')[0]) : 12;
+
+  const westernBurjKey = zodiacFromDate(state.dob);
+  const westernBurj = Object.values(BURJ).find(b=>b.name===westernBurjKey) || BURJ[1];
+  const fatherOwn = state.fatherName ? burjForText(state.fatherName) : null;
+  const motherOwn = burjForText(state.motherName);
+
+  const namesToAnalyze = state.intent === 'A' ? state.childNames.filter(n=>n.trim()) : [''];
+  const analyses = namesToAnalyze.map(n => {
+    const a = analyzeOneName(n, motherTotal);
+    const scored = computeTransparentScore(a.burj, westernBurj, fatherOwn ? fatherOwn.burj : null);
+    a.score = scored.score;
+    a.steps = scored.steps;
+    return a;
+  });
+  const primary = analyses.reduce((best,a)=> a.score > best.score ? a : best, analyses[0]);
+  const tier = scoreTier(primary.score);
+
+  const childOwn = primary.childName ? burjForText(primary.childName) : null;
+  const genderKey = state.gender === 'girl' ? 'girl' : 'boy';
+  const luckyLetters = deriveLuckyLetters(motherTotal, hour, placeFactor);
+  const color = LUCKY_COLOR[primary.burj.element];
+  const stone = LUCKY_STONE[primary.burj.element];
+
+  /* Muhammad-prefix suggestion when match is weak */
+  let muhammadSuggestion = null;
+  if(state.intent==='A' && primary.childName && !/^(muhammad|محمد)/i.test(primary.childName.trim())){
+    const altName = 'محمد ' + primary.childName;
+    const altAnalysis = analyzeOneName(altName, motherTotal);
+    const altScored = computeTransparentScore(altAnalysis.burj, westernBurj, fatherOwn ? fatherOwn.burj : null);
+    altAnalysis.score = altScored.score;
+    altAnalysis.steps = altScored.steps;
+    if(primary.score < 75 && altAnalysis.score > primary.score){
+      muhammadSuggestion = altAnalysis;
+    }
+  }
+
+  const compareHtml = state.intent==='A' && analyses.length>1 ? `
+    <div class="card p-5 mb-6">
+      <p class="section-label mb-3"><i class="fa-solid fa-scale-balanced mr-1"></i> Name Comparison</p>
+      <div class="grid sm:grid-cols-${analyses.length} gap-3">
+        ${analyses.map(a=>{
+          const t = scoreTier(a.score);
+          return `<div class="name-card ${a===primary?'best':''}">
+            <div class="urdu text-xl mb-1">${a.childName}</div>
+            <div class="text-xs text-[var(--ink-dim)] mb-2">Burj: ${a.burj.name} (${a.burj.element})</div>
+            <div class="badge" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55">${a.score}% &middot; ${t.label}</div>
+            ${a===primary && analyses.length>1 ? '<div class="text-[10px] text-[var(--gold)] mt-2"><i class="fa-solid fa-crown mr-1"></i>Strongest match</div>' : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  let html = `
+  <div class="fade-slide stagger">
+    <div class="card p-6 md:p-8 mb-6 text-center">
+      <p class="section-label mb-2">Your Premium Lucky Report</p>
+      <h2 class="text-2xl font-bold glow-text mb-4">Cosmic Blueprint Revealed</h2>
+      <div class="flex justify-center mb-3">
+        <div class="dial" style="--pct:${primary.score};--tier-color:${tier.color}">
+          <div class="dial-track"></div>
+          <div class="dial-inner">
+            <div class="text-2xl font-bold" style="color:${tier.color}">${primary.score}%</div>
+            <div class="text-[10px] text-[var(--ink-dim)] uppercase tracking-wide">Match Score</div>
+          </div>
+        </div>
+      </div>
+      <div class="badge mb-4" style="background:${tier.color}22;color:${tier.color};border:1px solid ${tier.color}55"><i class="fa-solid ${tier.icon}"></i> ${tier.label}</div>
+      <div class="disclaimer-bar no-print mt-2 text-left"><i class="fa-solid fa-circle-info mr-1"></i> This is a symbolic, traditional reading meant for reflection and fun — not a scientific fact. The score below is fully explained, not guessed.</div>
+    </div>
+
+    <div class="card p-5 mb-6">
+      <p class="section-label mb-1"><i class="fa-solid fa-flask mr-1"></i> How This Score Was Calculated</p>
+      <p class="text-xs text-[var(--ink-dim)] mb-3">Nothing here is random — every point is earned or lost from a real comparison below.</p>
+      ${renderMathSteps(primary.steps, 50, primary.score)}
+    </div>
+
+    ${muhammadSuggestion ? `
+    <div class="card p-5 mb-6" style="border-color:var(--gold)">
+      <p class="section-label mb-2" style="color:var(--gold)"><i class="fa-solid fa-lightbulb mr-1"></i> Suggestion to Improve the Score</p>
+      <p class="text-sm text-[var(--ink-dim)] mb-3">Adding <span class="text-[var(--gold)] font-semibold">Muhammad</span> before the name is a common blessed practice — here is what it does to the calculation:</p>
+      <div class="flex items-center justify-between name-card">
+        <div>
+          <div class="urdu text-xl">${muhammadSuggestion.childName}</div>
+          <div class="text-xs text-[var(--ink-dim)]">Burj: ${muhammadSuggestion.burj.name} (${muhammadSuggestion.burj.element})</div>
+        </div>
+        <div class="text-right">
+          <div class="badge mb-2" style="background:var(--gold)22;color:var(--gold);border:1px solid var(--gold)55">${muhammadSuggestion.score}%</div><br>
+          <button id="useMuhammadBtn" class="btn-small">Use this name <i class="fa-solid fa-arrow-right ml-1"></i></button>
+        </div>
+      </div>
+    </div>` : ''}
+
+    ${compareHtml}
+
+    <div class="card p-5 mb-6">
+      <p class="section-label mb-3"><i class="fa-solid fa-layer-group mr-1"></i> Letter-by-Letter Magic</p>
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs text-[var(--ink-dim)] mb-2">Mother — <span class="urdu">${state.motherName}</span></p>
+          ${renderLetterChips(state.motherName)}
+        </div>
+        ${state.fatherName ? `
+        <div>
+          <p class="text-xs text-[var(--ink-dim)] mb-2">Father — <span class="urdu">${state.fatherName}</span></p>
+          ${renderLetterChips(state.fatherName)}
+        </div>` : ''}
+        ${state.intent==='A' && primary.childName ? `
+        <div>
+          <p class="text-xs text-[var(--ink-dim)] mb-2">Child — <span class="urdu">${primary.childName}</span></p>
+          ${renderLetterChips(primary.childName)}
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="card p-5 mb-6">
+      <p class="section-label mb-3"><i class="fa-solid fa-star-half-stroke mr-1"></i> Each Name's Own Star</p>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="name-card">
+          <div class="text-xs text-[var(--ink-dim)] mb-1">Mother</div>
+          <div class="font-semibold text-[var(--gold)]">${motherOwn.burj.name}</div>
+          <div class="text-xs text-[var(--ink-dim)]">${motherOwn.burj.element} &middot; Total ${motherOwn.total}</div>
+        </div>
+        ${fatherOwn ? `<div class="name-card">
+          <div class="text-xs text-[var(--ink-dim)] mb-1">Father</div>
+          <div class="font-semibold text-[var(--gold)]">${fatherOwn.burj.name}</div>
+          <div class="text-xs text-[var(--ink-dim)]">${fatherOwn.burj.element} &middot; Total ${fatherOwn.total}</div>
+        </div>` : ''}
+        ${childOwn ? `<div class="name-card">
+          <div class="text-xs text-[var(--ink-dim)] mb-1">Child (own name)</div>
+          <div class="font-semibold text-[var(--gold)]">${childOwn.burj.name}</div>
+          <div class="text-xs text-[var(--ink-dim)]">${childOwn.burj.element} &middot; Total ${childOwn.total}</div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    ${childOwn ? `
+    <div class="card p-5 mb-6">
+      <p class="section-label mb-3"><i class="fa-solid fa-people-group mr-1"></i> Family Compatibility — Friend or Clash?</p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        ${renderCompareCard('Child', childOwn.burj, 'Mother', motherOwn.burj)}
+        ${fatherOwn ? renderCompareCard('Child', childOwn.burj, 'Father', fatherOwn.burj) : ''}
+        ${renderCompareCard('Birth Burj', primary.burj, 'Western Sign', westernBurj)}
+      </div>
+    </div>` : ''}
+
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="card p-5">
+        <p class="section-label mb-2"><i class="fa-solid fa-calculator mr-1"></i> Abjad Breakdown</p>
+        <ul class="text-sm space-y-1">
+          <li>Mother's Total: <span class="text-[var(--gold)] font-semibold">${motherTotal}</span></li>
+          ${state.intent==='A' ? `<li>${primary.childName} Total: <span class="text-[var(--gold)] font-semibold">${primary.childTotal}</span></li>` : ''}
+          <li>Grand Total: <span class="text-[var(--gold)] font-semibold">${primary.grandTotal}</span></li>
+          <li>Remainder (&divide;12): <span class="text-[var(--neon)] font-semibold">${primary.remainder}</span></li>
+        </ul>
+      </div>
+      <div class="card p-5">
+        <p class="section-label mb-2"><i class="fa-solid fa-star mr-1"></i> Birth Star</p>
+        <p class="text-sm mb-1">Abjad Burj: <span class="font-semibold text-[var(--gold)]">${primary.burj.name}</span> (${primary.burj.element})</p>
+        <p class="text-sm">Western Sign: <span class="font-semibold text-[var(--neon)]">${westernBurj.en}</span> (${westernBurj.element})</p>
+        ${state.pob ? `<p class="text-xs text-[var(--ink-dim)] mt-2"><i class="fa-solid fa-location-dot mr-1"></i>${state.pob}</p>` : ''}
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="card p-5 flex items-center justify-between">
+        <div>
+          <p class="section-label mb-2">Lucky Color</p>
+          <span class="badge" style="background:${color.hex}22;color:${color.hex};border:1px solid ${color.hex}55">
+            <i class="fa-solid fa-circle"></i> ${color.name}
+          </span>
+        </div>
+        <i class="fa-solid fa-palette text-2xl" style="color:${color.hex}"></i>
+      </div>
+      <div class="card p-5">
+        <p class="section-label mb-2">Lucky Gemstone</p>
+        <p class="font-semibold text-[var(--gold)]">${stone.name}</p>
+        <p class="text-xs text-[var(--ink-dim)] mt-1"><i class="fa-solid fa-hand mr-1"></i> Wear on: ${stone.finger}</p>
+      </div>
+    </div>
+
+    <!-- AD SLOT 1: paste your Adsterra (or any network) ad script here, replacing this comment -->
+    <div class="ad-slot mb-6 no-print" id="adSlot1"><!-- AD SLOT --> Advertisement</div>
+
+    <div class="card p-6 mb-6">
+      <p class="section-label mb-2"><i class="fa-solid fa-sparkles mr-1"></i> Lucky Initial Letters</p>
+      <p class="text-sm text-[var(--ink-dim)] mb-3">The stars recommend starting your baby's name with these letters for high fortune:</p>
+      <div class="flex gap-3 mb-4">
+        ${luckyLetters.map(l=>`<span class="urdu text-2xl w-12 h-12 flex items-center justify-center rounded-full border border-[var(--gold)] text-[var(--gold)]">${l}</span>`).join('')}
+      </div>
+      <label class="text-xs text-[var(--ink-dim)] block mb-1">Want a specific letter? Check its compatibility</label>
+      <div class="flex gap-2">
+        <input type="text" id="letterCheck" maxlength="2" placeholder="e.g. ز" class="field urdu w-24 text-center text-lg">
+        <button id="letterCheckBtn" class="btn-primary px-5 text-sm">Check</button>
+      </div>
+      <div id="letterCheckResult" class="text-sm mt-3"></div>
+    </div>
+
+    <div id="nameSuggestions"></div>
+
+    <div class="card p-6 mb-6 no-print">
+      <p class="section-label mb-2"><i class="fa-solid fa-people-arrows mr-1"></i> Compare With Another Name</p>
+      <p class="text-sm text-[var(--ink-dim)] mb-3">Checking for a sibling or a different option? See how any name compares to this birth star.</p>
+      <div class="flex gap-2">
+        <input type="text" id="siblingCompare" placeholder="مثلاً حسن" class="field urdu text-lg">
+        <button id="siblingCompareBtn" class="btn-primary px-5 text-sm">Compare</button>
+      </div>
+      <div id="siblingCompareResult" class="text-sm mt-3"></div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 justify-center no-print">
+      <button id="shareBtn" class="btn-ghost px-5 py-2.5 text-sm"><i class="fa-solid fa-share-nodes mr-1"></i> Share Report</button>
+      <button id="pdfBtn" class="btn-ghost px-5 py-2.5 text-sm"><i class="fa-solid fa-file-pdf mr-1"></i> Save as PDF</button>
+      <button id="restartBtn" class="btn-primary px-5 py-2.5 text-sm"><i class="fa-solid fa-rotate-left mr-1"></i> Start New Reading</button>
+    </div>
+  </div>`;
+
+  const resultsEl = document.getElementById('results');
+  resultsEl.innerHTML = html;
+  resultsEl.classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  renderNameSuggestions(genderKey, primary.burj.element, null);
+
+  document.getElementById('letterCheckBtn').addEventListener('click', ()=>{
+    const raw = document.getElementById('letterCheck').value.trim();
+    if(!raw) return;
+    const letter = normalizeChar(raw[0]);
+    const lElement = LETTER_ELEMENT[letter];
+    const resEl = document.getElementById('letterCheckResult');
+    if(!lElement){
+      resEl.innerHTML = `<span class="text-[var(--ink-dim)]">Couldn't recognize that letter — try a single Urdu/Arabic character.</span>`;
+      return;
+    }
+    const rel = elementRelation(lElement, primary.burj.element);
+    if(rel === 'clashing'){
+      resEl.innerHTML = `<span class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Letter '${raw[0]}' has a ${lElement} element which clashes with your baby's ${primary.burj.element} element.</span> However, if you still prefer it, here are the safest balanced names starting with '${raw[0]}':`;
+    } else if(rel === 'friends'){
+      resEl.innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>Letter '${raw[0]}' (${lElement}) is a wonderful match with your baby's ${primary.burj.element} element.</span> Here are names starting with '${raw[0]}':`;
+    } else {
+      resEl.innerHTML = `<span class="text-[var(--neon)]"><i class="fa-solid fa-circle-info mr-1"></i>Letter '${raw[0]}' (${lElement}) is neutral with your baby's ${primary.burj.element} element.</span> Here are names starting with '${raw[0]}':`;
+    }
+    renderNameSuggestions(genderKey, primary.burj.element, letter);
+  });
+
+  document.getElementById('siblingCompareBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('siblingCompare').value.trim();
+    const resEl = document.getElementById('siblingCompareResult');
+    if(!name){ resEl.innerHTML = ''; return; }
+    const a = analyzeOneName(name, motherTotal);
+    const rel = elementRelation(a.burj.element, primary.burj.element);
+    const relTxt = rel==='friends' ? 'harmonizes beautifully with' : rel==='clashing' ? 'is in tension with' : 'sits neutrally alongside';
+    resEl.innerHTML = `<span class="urdu text-lg">${name}</span> lands in <span class="font-semibold text-[var(--gold)]">${a.burj.name}</span> (${a.burj.element}) — this ${relTxt} the current reading.`;
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', async ()=>{
+    const summary = `${primary.childName ? primary.childName + ' — ' : ''}Burj: ${primary.burj.name} (${primary.burj.element}) | Match: ${primary.score}% (${tier.label}) | Lucky Color: ${color.name} | Lucky Stone: ${stone.name}`;
+    const text = buildShareText(summary);
+    if(navigator.share){
+      try{ await navigator.share({title:'Ilm-e-Abjad AI Report', text}); }catch(e){}
+    } else {
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast('Report copied to clipboard!');
+      }catch(e){ showToast('Could not copy — please try manually.'); }
+    }
+  });
+  document.getElementById('pdfBtn').addEventListener('click', ()=> window.print());
+  document.getElementById('restartBtn').addEventListener('click', restartApp);
+
+  const muhammadBtn = document.getElementById('useMuhammadBtn');
+  if(muhammadBtn){
+    muhammadBtn.addEventListener('click', ()=>{
+      const idx = state.childNames.indexOf(primary.childName);
+      if(idx >= 0){
+        state.childNames[idx] = muhammadSuggestion.childName;
+      } else if(state.childNames.length < 3){
+        state.childNames.push(muhammadSuggestion.childName);
+      } else {
+        state.childNames[0] = muhammadSuggestion.childName;
+      }
+      renderResults();
+      showToast('Updated to ' + muhammadSuggestion.childName);
+    });
+  }
+}
+
+function deriveLuckyLetters(motherTotal, hour, placeFactor){
+  const pool = Object.keys(LETTER_ELEMENT);
+  const seedElement = BURJ[(motherTotal + hour + placeFactor) % 12].element;
+  const matches = pool.filter(l => elementRelation(LETTER_ELEMENT[l], seedElement) !== 'clashing');
+  const picked = [];
+  let idx = (motherTotal + placeFactor) % matches.length;
+  while(picked.length < 3 && matches.length){
+    const l = matches[idx % matches.length];
+    if(!picked.includes(l)) picked.push(l);
+    idx += 7;
+  }
+  return picked;
+}
+
+function renderNameSuggestions(genderKey, babyElement, filterLetter){
+  let list = NAME_DB[genderKey];
+  if(filterLetter){
+    list = list.filter(n => n.initial === filterLetter);
+    if(list.length === 0) list = NAME_DB[genderKey].slice(0,6);
+  }
+  const relRank = {friends:0, neutral:1, clashing:2};
+  list = [...list].sort((a,b)=>{
+    const ra = elementRelation(LETTER_ELEMENT[a.initial]||'Fire', babyElement);
+    const rb = elementRelation(LETTER_ELEMENT[b.initial]||'Fire', babyElement);
+    return relRank[ra] - relRank[rb];
+  });
+  const container = document.getElementById('nameSuggestions');
+  container.innerHTML = `
+    <p class="section-label mb-1"><i class="fa-solid fa-scroll mr-1"></i> Suggested Names</p>
+    <p class="text-[11px] text-[var(--ink-dim)] mb-3">Sorted by fortune — best matches (Dost) first</p>
+    <div class="grid sm:grid-cols-2 gap-3 mb-6">
+      ${list.slice(0,12).map(n=>{
+        const rel = elementRelation(LETTER_ELEMENT[n.initial]||'Fire', babyElement);
+        const tint = rel==='friends' ? '#2ecc71' : rel==='clashing' ? '#ff6b6b' : '#4ee1ff';
+        return `<div class="name-card">
+          <div class="flex items-center justify-between mb-1">
+            <span class="urdu text-xl">${n.ur}</span>
+            <span class="badge" style="background:${tint}22;color:${tint};border:1px solid ${tint}55">Abjad ${n.abjad}</span>
+          </div>
+          <div class="font-semibold">${n.en}</div>
+          <div class="text-xs text-[var(--ink-dim)]">${n.meaning}</div>
+          <div class="text-[10px] mt-1" style="color:${tint}">${relationLabel(rel)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <!-- AD SLOT 2: paste your Adsterra (or any network) ad script here, replacing this comment -->
+    <div class="ad-slot no-print" id="adSlot2"><!-- AD SLOT --> Advertisement</div>
+  `;
+}
+
+/* ================= PWA: SERVICE WORKER REGISTRATION ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.classList.remove('hidden');
+});
+document.addEventListener('click', async (e)=>{
+  if(e.target.closest('#installAppBtn') && deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById('installAppBtn').classList.add('hidden');
+  }
+});
+</script>
+</body>
+</html>
